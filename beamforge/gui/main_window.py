@@ -42,6 +42,8 @@ from beamforge.gui.viewport_3d import Viewport3D
 from beamforge.visualization.antenna_plotter import (
     plot_2d_polar_cut,
     plot_3d_radiation_pattern,
+    plot_beam_steering_sweep,
+    plot_window_comparison,
 )
 from beamforge.visualization.constellation_viz import plot_constellation_3d
 from beamforge.visualization.ui_theme import COLORS, DARK_STYLESHEET, MONOSPACE_FONT
@@ -84,6 +86,7 @@ class MainWindow(QMainWindow):
         self._sim_time = 0.0
         self._view_mode = "3d"
         self._bf_cache: dict[str, tuple[ArrayConfig, np.ndarray]] = {}
+        self._analysis_figs: dict[str, object] = {}
         self._ground_stations = [
             GroundStation(name="Turin", lat_deg=45.07, lon_deg=7.69),
             GroundStation(name="Paris", lat_deg=48.86, lon_deg=2.35),
@@ -115,26 +118,26 @@ class MainWindow(QMainWindow):
         self.toolbar.setIconSize(self.toolbar.iconSize() * 1.2)
         self.addToolBar(self.toolbar)
 
-        self.play_action = QAction("▶ Play", self)
+        self.play_action = QAction("Play", self)
         self.play_action.setStatusTip("Start animation")
         self.toolbar.addAction(self.play_action)
 
-        self.pause_action = QAction("⏸ Pause", self)
+        self.pause_action = QAction("Pause", self)
         self.pause_action.setStatusTip("Pause animation")
         self.toolbar.addAction(self.pause_action)
 
-        self.reset_action = QAction("↺ Reset", self)
+        self.reset_action = QAction("Reset", self)
         self.reset_action.setStatusTip("Reset simulation")
         self.toolbar.addAction(self.reset_action)
 
         self.toolbar.addSeparator()
 
-        self.screenshot_action = QAction("📷 Screenshot", self)
+        self.screenshot_action = QAction("Screenshot", self)
         self.screenshot_action.setStatusTip("Export current frame as PNG (300 DPI)")
         self.screenshot_action.triggered.connect(self._on_screenshot)
         self.toolbar.addAction(self.screenshot_action)
 
-        self.export_gif_action = QAction("🎬 Export GIF", self)
+        self.export_gif_action = QAction("Export GIF", self)
         self.export_gif_action.setStatusTip("Export animation as MP4/GIF")
         self.toolbar.addAction(self.export_gif_action)
 
@@ -232,6 +235,7 @@ class MainWindow(QMainWindow):
         self.array_panel.parameterChanged.connect(self._on_array_param_changed)
         self.array_panel.viewResetRequested.connect(self._on_view_reset)
         self.array_panel.viewPresetRequested.connect(self._on_view_preset)
+        self.array_panel.plotRequested.connect(self._on_plot_requested)
         self.constellation_panel.parameterChanged.connect(self._on_constellation_param_changed)
         self.constellation_panel.viewResetRequested.connect(self._on_view_reset)
         self.constellation_panel.viewPresetRequested.connect(self._on_view_preset)
@@ -434,7 +438,8 @@ class MainWindow(QMainWindow):
             self.update_metrics(
                 fps=fps,
                 route_status=(
-                    f"No line-of-sight route {source_gs.name} \u2192 {target_gs.name} at t=0s "
+                    f"No line-of-sight route {source_gs.name} -> {target_gs.name} "
+                    "at t=0s "
                     "(no satellite in view) — try scrubbing the timeline"
                 ),
             )
@@ -535,10 +540,10 @@ class MainWindow(QMainWindow):
         if link_metrics:
             if "gs_up" in link_metrics:
                 gs = link_metrics["gs_up"]
-                base += f"  GS\u2191: SNR={gs['snr_db']:.1f} M={gs['margin_db']:.1f} "
+                base += f"  GS Up: SNR={gs['snr_db']:.1f} M={gs['margin_db']:.1f} "
             if "gs_down" in link_metrics:
                 gs = link_metrics["gs_down"]
-                base += f"  GS\u2193: SNR={gs['snr_db']:.1f} M={gs['margin_db']:.1f} "
+                base += f"  GS Down: SNR={gs['snr_db']:.1f} M={gs['margin_db']:.1f} "
             if link_metrics.get("hop_metrics"):
                 avg_snr = np.mean([h["snr_db"] for h in link_metrics["hop_metrics"]])
                 base += f"  Hops: {link_metrics['num_hops']}  Avg SNR: {avg_snr:.1f} "
@@ -550,7 +555,7 @@ class MainWindow(QMainWindow):
                 f"color: {_ERR};"
                 "padding: 2px;"
             )
-            base = f"  \u26a0 {route_status}  " + base
+            base = f"  ! {route_status}  " + base
         else:
             self.metrics_label.setStyleSheet(
                 "font-family: 'JetBrains Mono', monospace;"
@@ -625,6 +630,23 @@ class MainWindow(QMainWindow):
         if hasattr(ax, "view_init"):
             ax.view_init(elev=elev, azim=azim)
             self.viewport.canvas.draw_idle()
+
+    def _on_plot_requested(self, key: str) -> None:
+        """Open a standalone analysis figure (steering sweep / windowing)."""
+        import matplotlib.pyplot as plt
+
+        if key == "steering":
+            fig = plot_beam_steering_sweep(num_elements=self.array_panel.get_nx())
+        elif key == "windows":
+            fig = plot_window_comparison(num_elements=self.array_panel.get_nx())
+        else:
+            return
+
+        self._analysis_figs[key] = fig  # keep reference so the window stays alive
+        try:
+            fig.canvas.manager.show()
+        except (AttributeError, TypeError):
+            plt.show()
 
     def _source_target_gs(self) -> tuple[GroundStation, GroundStation]:
         """Resolve the routing source and target ground stations from the panel."""
@@ -730,7 +752,8 @@ class MainWindow(QMainWindow):
             self.update_metrics(
                 fps=fps,
                 route_status=(
-                    f"No line-of-sight route {source_gs.name} \u2192 {target_gs.name} at t={t:.0f}s "
+                    f"No line-of-sight route {source_gs.name} -> {target_gs.name} "
+                    f"at t={t:.0f}s "
                     "(no satellite in view) — try scrubbing the timeline"
                 ),
             )

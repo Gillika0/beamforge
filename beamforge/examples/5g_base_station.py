@@ -6,15 +6,12 @@ Demonstrates beam steering, windowing, and array factor visualization.
 
 import sys
 
-import matplotlib.pyplot as plt
-import numpy as np
-
 from beamforge.core.array_theory import ArrayConfig, ArrayType, UniformPlanarArray
-from beamforge.core.beamformer import Beamformer, BeamformerConfig, WindowType
 from beamforge.visualization.antenna_plotter import (
     COLORS,
     plot_2d_polar_cut,
     plot_3d_radiation_pattern,
+    plot_beam_steering_sweep,
     plot_window_comparison,
 )
 
@@ -87,43 +84,7 @@ def run_demo() -> None:
 
     # Beam steering demonstration
     print("\nBeam Steering Sweep:")
-    fig_steer, axes = plt.subplots(2, 3, figsize=(15, 10), subplot_kw={"projection": "polar"})
-    fig_steer.patch.set_facecolor(COLORS["background"])
-
-    steering_angles = [-45, -30, -15, 0, 15, 30]
-    theta_scan = np.linspace(-90, 90, 1801)
-    theta_rad = np.radians(theta_scan)
-
-    for idx, (angle, ax) in enumerate(zip(steering_angles, axes.flat)):
-        ax.set_facecolor(COLORS["background"])
-
-        bf_config = BeamformerConfig(
-            window_type=WindowType.RECTANGULAR,
-            num_elements=16,
-            steering_angle_rad=np.radians(angle),
-        )
-        bf = Beamformer(bf_config)
-        pattern = bf.compute_pattern(theta_scan)
-        pattern_linear = np.abs(pattern) / np.max(np.abs(pattern))
-
-        ax.plot(theta_rad, pattern_linear, color=COLORS["main_beam"], linewidth=1.5)
-        ax.fill(theta_rad, pattern_linear, color=COLORS["main_beam"], alpha=0.15)
-        ax.axhline(y=1/np.sqrt(2), color=COLORS["side_lobes"], linestyle="--", linewidth=0.8)
-
-        ax.set_title(f"θ₀ = {angle}°", color=COLORS["text"], fontsize=11, pad=10)
-        ax.set_theta_zero_location("N")
-        ax.set_theta_direction(-1)
-        ax.tick_params(colors=COLORS["text"], labelsize=6)
-        ax.spines["polar"].set_color(COLORS["grid"])
-
-    fig_steer.suptitle(
-        "5G Beam Steering Sweep",
-        color=COLORS["text"],
-        fontsize=14,
-        fontweight="bold",
-        y=0.98,
-    )
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    fig_steer = plot_beam_steering_sweep(num_elements=16)
     fig_steer.savefig("5g_beam_steering.png", dpi=300, facecolor=COLORS["background"])
     print("Saved: 5g_beam_steering.png")
 

@@ -66,24 +66,21 @@ class Timeline(QWidget):
         controls_layout.setSpacing(8)
 
         # Play button
-        self.play_btn = QPushButton("▶")
+        self.play_btn = QPushButton("Play")
         self.play_btn.setObjectName("playButton")
-        self.play_btn.setFixedSize(36, 36)
         self.play_btn.setToolTip("Play animation")
         self.play_btn.clicked.connect(self._on_play)
         controls_layout.addWidget(self.play_btn)
 
         # Pause button
-        self.pause_btn = QPushButton("⏸")
-        self.pause_btn.setFixedSize(36, 36)
+        self.pause_btn = QPushButton("Pause")
         self.pause_btn.setToolTip("Pause animation")
         self.pause_btn.clicked.connect(self._on_pause)
         controls_layout.addWidget(self.pause_btn)
 
         # Stop button
-        self.stop_btn = QPushButton("⏹")
+        self.stop_btn = QPushButton("Stop")
         self.stop_btn.setObjectName("stopButton")
-        self.stop_btn.setFixedSize(36, 36)
         self.stop_btn.setToolTip("Stop animation")
         self.stop_btn.clicked.connect(self._on_stop)
         controls_layout.addWidget(self.stop_btn)

@@ -356,6 +356,67 @@ def plot_window_comparison(
     return fig
 
 
+def plot_beam_steering_sweep(
+    num_elements: int = 16,
+    steering_angles: tuple[float, ...] = (-45.0, -30.0, -15.0, 0.0, 15.0, 30.0),
+    window_type: WindowType = WindowType.RECTANGULAR,
+    figsize: tuple[int, int] = (15, 10),
+) -> Figure:
+    """Plot a beam steering sweep across multiple steering angles.
+
+    Renders a 2x3 grid of polar patterns, one per steering angle.
+
+    Parameters:
+        num_elements: Number of array elements.
+        steering_angles: Steering angles (degrees) to sweep.
+        window_type: Window function to apply.
+        figsize: Figure size.
+
+    Returns:
+        Matplotlib Figure.
+    """
+    from beamforge.core.beamformer import Beamformer, BeamformerConfig
+
+    fig, axes = plt.subplots(2, 3, figsize=figsize, subplot_kw={"projection": "polar"})
+    fig.patch.set_facecolor(COLORS["background"])
+
+    theta_scan = np.linspace(-90, 90, 1801)
+    theta_rad = np.radians(theta_scan)
+
+    for idx, (angle, ax) in enumerate(zip(steering_angles, axes.flat)):
+        ax.set_facecolor(COLORS["background"])
+
+        bf_config = BeamformerConfig(
+            window_type=window_type,
+            num_elements=num_elements,
+            steering_angle_rad=np.radians(angle),
+        )
+        bf = Beamformer(bf_config)
+        pattern = bf.compute_pattern(theta_scan)
+        pattern_linear = np.abs(pattern) / np.max(np.abs(pattern))
+
+        ax.plot(theta_rad, pattern_linear, color=COLORS["main_beam"], linewidth=1.5)
+        ax.fill(theta_rad, pattern_linear, color=COLORS["main_beam"], alpha=0.15)
+        ax.axhline(y=1.0 / np.sqrt(2), color=COLORS["side_lobes"], linestyle="--", linewidth=0.8)
+
+        ax.set_title(f"\u03b8\u2080 = {angle:+.0f}\u00b0", color=COLORS["text"], fontsize=11, pad=10)
+        ax.set_theta_zero_location("N")
+        ax.set_theta_direction(-1)
+        ax.tick_params(colors=COLORS["text"], labelsize=6)
+        ax.spines["polar"].set_color(COLORS["grid"])
+
+    fig.suptitle(
+        f"Beam Steering Sweep (N={num_elements})",
+        color=COLORS["text"],
+        fontsize=14,
+        fontweight="bold",
+        y=0.98,
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+
+    return fig
+
+
 def plot_beamforming_comparison(
     theta_scan: NDArray[np.float64],
     ideal_pattern: NDArray[np.float64],

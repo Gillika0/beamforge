@@ -140,11 +140,13 @@ class ArrayControlPanel(QWidget):
         parameterChanged: Emitted when any parameter changes.
         viewResetRequested: Emitted when view reset is requested.
         viewPresetRequested: Emitted with a preset name (e.g., "Isometric").
+        plotRequested: Emitted with an analysis plot key ("steering"/"windows").
     """
 
     parameterChanged = pyqtSignal()
     viewResetRequested = pyqtSignal()
     viewPresetRequested = pyqtSignal(str)
+    plotRequested = pyqtSignal(str)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -201,7 +203,7 @@ class ArrayControlPanel(QWidget):
         array_layout.addWidget(self.ny_spin)
 
         # Element spacing
-        self.spacing_slider = ParameterSlider("Spacing d/λ", 0.1, 1.0, 0.5, 0.01, "", 2)
+        self.spacing_slider = ParameterSlider("Spacing (d/lambda)", 0.1, 1.0, 0.5, 0.01, "", 2)
         self.spacing_slider.valueChanged.connect(lambda: self.parameterChanged.emit())
         array_layout.addWidget(self.spacing_slider)
 
@@ -212,11 +214,11 @@ class ArrayControlPanel(QWidget):
         steering_group.setStyleSheet(array_group.styleSheet())
         steering_layout = QVBoxLayout(steering_group)
 
-        self.theta_slider = ParameterSlider("θ₀ (°)", -90.0, 90.0, 0.0, 1.0, "°", 0)
+        self.theta_slider = ParameterSlider("Steering Theta (deg)", -90.0, 90.0, 0.0, 1.0, " deg", 0)
         self.theta_slider.valueChanged.connect(lambda: self.parameterChanged.emit())
         steering_layout.addWidget(self.theta_slider)
 
-        self.phi_slider = ParameterSlider("φ₀ (°)", 0.0, 360.0, 0.0, 1.0, "°", 0)
+        self.phi_slider = ParameterSlider("Steering Phi (deg)", 0.0, 360.0, 0.0, 1.0, " deg", 0)
         self.phi_slider.valueChanged.connect(lambda: self.parameterChanged.emit())
         steering_layout.addWidget(self.phi_slider)
 
@@ -255,7 +257,7 @@ class ArrayControlPanel(QWidget):
         view_group.setStyleSheet(array_group.styleSheet())
         view_layout = QVBoxLayout(view_group)
 
-        self.reset_view_btn = QPushButton("🏠 Reset View")
+        self.reset_view_btn = QPushButton("Reset View")
         self.reset_view_btn.setToolTip("Reset 3D view to default orientation")
         self.reset_view_btn.clicked.connect(self.viewResetRequested.emit)
         view_layout.addWidget(self.reset_view_btn)
@@ -263,6 +265,23 @@ class ArrayControlPanel(QWidget):
         _create_view_preset_buttons(view_layout, self.viewPresetRequested)
 
         layout.addWidget(view_group)
+
+        # Analysis Plots Group
+        plot_group = QGroupBox("Analysis Plots")
+        plot_group.setStyleSheet(array_group.styleSheet())
+        plot_layout = QVBoxLayout(plot_group)
+
+        self.steer_plot_btn = QPushButton("Beam Steering Sweep")
+        self.steer_plot_btn.setToolTip("Open a 2x3 polar grid of the beam swept over angles")
+        self.steer_plot_btn.clicked.connect(lambda: self.plotRequested.emit("steering"))
+        plot_layout.addWidget(self.steer_plot_btn)
+
+        self.window_plot_btn = QPushButton("Windowing Comparison")
+        self.window_plot_btn.setToolTip("Open a side-by-side comparison of all window functions")
+        self.window_plot_btn.clicked.connect(lambda: self.plotRequested.emit("windows"))
+        plot_layout.addWidget(self.window_plot_btn)
+
+        layout.addWidget(plot_group)
 
         # Add stretch
         layout.addStretch(1)
@@ -404,7 +423,7 @@ class ConstellationControlPanel(QWidget):
         const_layout.addWidget(self.sats_spin)
 
         # Inclination
-        self.incl_slider = ParameterSlider("Inclination (°)", 0.0, 90.0, 53.0, 1.0, "°", 0)
+        self.incl_slider = ParameterSlider("Inclination (deg)", 0.0, 90.0, 53.0, 1.0, " deg", 0)
         self.incl_slider.valueChanged.connect(lambda: self.parameterChanged.emit())
         const_layout.addWidget(self.incl_slider)
 
@@ -448,7 +467,7 @@ class ConstellationControlPanel(QWidget):
             self._combo_destination_station.setCurrentText("New York")
 
         # Min elevation
-        self.elev_slider = ParameterSlider("Min Elevation (°)", 5.0, 45.0, 10.0, 1.0, "°", 0)
+        self.elev_slider = ParameterSlider("Min Elevation (deg)", 5.0, 45.0, 10.0, 1.0, " deg", 0)
         self.elev_slider.valueChanged.connect(lambda: self.parameterChanged.emit())
         routing_layout.addWidget(self.elev_slider)
 
@@ -490,7 +509,7 @@ class ConstellationControlPanel(QWidget):
         view_group.setStyleSheet(const_group.styleSheet())
         view_layout = QVBoxLayout(view_group)
 
-        self.reset_view_btn = QPushButton("🏠 Reset View")
+        self.reset_view_btn = QPushButton("Reset View")
         self.reset_view_btn.setToolTip("Reset 3D view to default orientation")
         self.reset_view_btn.clicked.connect(self.viewResetRequested.emit)
         view_layout.addWidget(self.reset_view_btn)

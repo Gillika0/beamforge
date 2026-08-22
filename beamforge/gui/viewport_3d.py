@@ -97,7 +97,7 @@ class Viewport3D(QWidget):
         """)
         
         # Add home button
-        self.home_action = self.toolbar.addAction("🏠 Home")
+        self.home_action = self.toolbar.addAction("Home")
         self.home_action.setToolTip("Reset view to default (Home)")
         self.home_action.triggered.connect(self._on_home)
         

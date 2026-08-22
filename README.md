@@ -71,7 +71,7 @@ BeamForge is a professional-grade simulation tool for phased array antenna beamf
 
 ```bash
 # Clone the repository
-git clone https://github.com/GianluDite/beamforge.git
+git clone https://github.com/Gillika0/beamforge.git
 cd beamforge
 
 # Create virtual environment

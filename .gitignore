@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+eggs/
+*.whl
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.coveragerc
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated files
+*.png
+*.gif
+*.mp4
+*.pdf
+
+# Keep README demo images tracked
+!docs/images/*.png
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Project specific
+beamforge/assets/earth_texture.jpg

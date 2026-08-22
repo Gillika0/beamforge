@@ -1,0 +1,47 @@
+# BeamForge Default Configuration
+
+array:
+  type: "UPA"  # ULA or UPA
+  frequency_ghz: 5.8
+  nx: 8
+  ny: 8
+  spacing_lambda: 0.5
+  steering_theta_deg: 0.0
+  steering_phi_deg: 0.0
+  window: "rectangular"
+  phase_bits: 0  # 0 = ideal
+
+constellation:
+  planes: 6
+  satellites_per_plane: 12
+  inclination_deg: 53.0
+  altitude_km: 550.0
+  isl_enabled: true
+
+routing:
+  algorithm: "dijkstra"
+  min_elevation_deg: 10.0
+  processing_delay_ms: 5.0
+
+ground_stations:
+  - name: "Turin"
+    lat_deg: 45.07
+    lon_deg: 7.69
+  - name: "Paris"
+    lat_deg: 48.86
+    lon_deg: 2.35
+  - name: "New York"
+    lat_deg: 40.71
+    lon_deg: -74.01
+
+link_budget:
+  transmitter_gain_dbi: 30.0
+  receiver_gain_dbi: 20.0
+  frequency_ghz: 5.8
+  threshold_db: 10.0
+
+visualization:
+  theme: "dark"
+  earth_wireframe: true
+  show_ground_tracks: true
+  show_isl_links: true

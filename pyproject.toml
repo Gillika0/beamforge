@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta:__legacy__"
+
+[project]
+name = "beamforge"
+version = "0.1.0"
+description = "Professional Phased Array Beamforming & LEO Satellite Routing Simulator"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "matplotlib>=3.7.0",
+    "PyQt6>=6.5.0",
+    "PyYAML>=6.0",
+    "Pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+beamforge = "beamforge.main:main"
+
+[tool.setuptools]
+packages = [
+    "beamforge",
+    "beamforge.core",
+    "beamforge.visualization",
+    "beamforge.gui",
+    "beamforge.tests",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["beamforge/tests"]
+addopts = "--tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
